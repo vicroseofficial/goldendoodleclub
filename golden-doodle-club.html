@@ -1,0 +1,2032 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Golden Doodle Club | NFT Collection & DAO</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@400;500;700&family=Fredoka:wght@600&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/ethers@5.7.2/dist/ethers.umd.min.js"></script>
+    <style>
+        :root {
+            --gold: #F4A261;
+            --burnt-orange: #E76F51;
+            --cream: #FAF3E0;
+            --soft-brown: #8B7355;
+            --deep-brown: #5C4033;
+            --white: #FFFFFF;
+            --shadow: rgba(92, 64, 51, 0.15);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: var(--cream);
+            color: var(--deep-brown);
+            overflow-x: hidden;
+        }
+
+        /* Animated Background */
+        .bg-pattern {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            background: 
+                radial-gradient(circle at 20% 80%, rgba(244, 162, 97, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(231, 111, 81, 0.1) 0%, transparent 50%),
+                linear-gradient(135deg, var(--cream) 0%, #FFF8E7 100%);
+            animation: bgShift 20s ease-in-out infinite;
+        }
+
+        @keyframes bgShift {
+            0%, 100% { transform: scale(1) rotate(0deg); }
+            50% { transform: scale(1.05) rotate(1deg); }
+        }
+
+        /* Floating Paws Animation */
+        .paw {
+            position: fixed;
+            font-size: 24px;
+            opacity: 0.1;
+            animation: float 15s infinite ease-in-out;
+            pointer-events: none;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-30px) rotate(10deg); }
+        }
+
+        /* Header */
+        header {
+            padding: 2rem 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            backdrop-filter: blur(10px);
+            background: rgba(255, 255, 255, 0.7);
+            border-bottom: 2px solid rgba(244, 162, 97, 0.3);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            animation: slideDown 0.8s ease;
+        }
+
+        @keyframes slideDown {
+            from { transform: translateY(-100%); }
+            to { transform: translateY(0); }
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .logo-icon {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, var(--gold), var(--burnt-orange));
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            animation: bounce 2s ease-in-out infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .logo h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.8rem;
+            background: linear-gradient(135deg, var(--gold), var(--burnt-orange));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        nav {
+            display: flex;
+            gap: 2.5rem;
+            align-items: center;
+        }
+
+        nav a {
+            color: var(--deep-brown);
+            text-decoration: none;
+            font-weight: 500;
+            position: relative;
+            transition: color 0.3s;
+        }
+
+        nav a::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: var(--burnt-orange);
+            transition: width 0.3s;
+        }
+
+        nav a:hover {
+            color: var(--burnt-orange);
+        }
+
+        nav a:hover::after {
+            width: 100%;
+        }
+
+        .wallet-btn {
+            background: linear-gradient(135deg, var(--gold), var(--burnt-orange));
+            color: white;
+            padding: 0.8rem 1.8rem;
+            border: none;
+            border-radius: 50px;
+            font-weight: 600;
+            cursor: pointer;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 0.95rem;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px var(--shadow);
+        }
+
+        .wallet-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(231, 111, 81, 0.3);
+        }
+
+        .wallet-btn.connected {
+            background: linear-gradient(135deg, #4CAF50, #45a049);
+        }
+
+        /* Hero Section */
+        .hero {
+            min-height: 90vh;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 4rem 5%;
+            gap: 4rem;
+            animation: fadeIn 1s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .hero-content {
+            flex: 1;
+            max-width: 600px;
+        }
+
+        .hero h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: 4.5rem;
+            line-height: 1.1;
+            margin-bottom: 1.5rem;
+            animation: slideInLeft 1s ease 0.2s both;
+        }
+
+        @keyframes slideInLeft {
+            from { opacity: 0; transform: translateX(-50px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        .hero p {
+            font-size: 1.3rem;
+            color: var(--soft-brown);
+            margin-bottom: 2.5rem;
+            line-height: 1.6;
+            animation: slideInLeft 1s ease 0.4s both;
+        }
+
+        .hero-buttons {
+            display: flex;
+            gap: 1.5rem;
+            animation: slideInLeft 1s ease 0.6s both;
+        }
+
+        .btn-primary, .btn-secondary {
+            padding: 1.2rem 2.5rem;
+            border-radius: 50px;
+            font-weight: 600;
+            font-size: 1.05rem;
+            cursor: pointer;
+            border: none;
+            transition: all 0.3s;
+            font-family: 'DM Sans', sans-serif;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--gold), var(--burnt-orange));
+            color: white;
+            box-shadow: 0 4px 15px var(--shadow);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(231, 111, 81, 0.4);
+        }
+
+        .btn-secondary {
+            background: white;
+            color: var(--burnt-orange);
+            border: 2px solid var(--burnt-orange);
+        }
+
+        .btn-secondary:hover {
+            background: var(--burnt-orange);
+            color: white;
+        }
+
+        .hero-visual {
+            flex: 1;
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1.5rem;
+            animation: slideInRight 1s ease 0.4s both;
+        }
+
+        @keyframes slideInRight {
+            from { opacity: 0; transform: translateX(50px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        .nft-card {
+            aspect-ratio: 1;
+            background: white;
+            border-radius: 20px;
+            padding: 1rem;
+            box-shadow: 0 10px 30px var(--shadow);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            position: relative;
+            overflow: hidden;
+            cursor: pointer;
+        }
+
+        .nft-card img {
+            width: 100%;
+            height: auto;
+            border-radius: 10px;
+        }
+
+        .nft-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(135deg, transparent, rgba(244, 162, 97, 0.1));
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .nft-card:hover {
+            transform: translateY(-10px) rotate(2deg);
+            box-shadow: 0 20px 40px rgba(92, 64, 51, 0.25);
+        }
+
+        .nft-card:hover::before {
+            opacity: 1;
+        }
+
+        .nft-card:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+
+        .nft-card:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+
+        .nft-card:nth-child(4) {
+            animation-delay: 0.6s;
+        }
+
+        .nft-icon {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+        }
+
+        .nft-card h3 {
+            font-family: 'Fredoka', sans-serif;
+            color: var(--deep-brown);
+            font-size: 1.1rem;
+        }
+
+        /* Sections */
+        section {
+            padding: 6rem 5%;
+        }
+
+        .section-header {
+            text-align: center;
+            margin-bottom: 4rem;
+        }
+
+        .section-header h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: 3.5rem;
+            margin-bottom: 1rem;
+            background: linear-gradient(135deg, var(--gold), var(--burnt-orange));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .section-header p {
+            font-size: 1.2rem;
+            color: var(--soft-brown);
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        /* DAO Section */
+        .dao-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+        }
+
+        .dao-card {
+            background: white;
+            padding: 2.5rem;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px var(--shadow);
+            transition: all 0.3s;
+            border: 2px solid transparent;
+        }
+
+        .dao-card:hover {
+            border-color: var(--gold);
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(244, 162, 97, 0.3);
+        }
+
+        .dao-icon {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, var(--gold), var(--burnt-orange));
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .dao-card h3 {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .dao-stats {
+            display: flex;
+            gap: 2rem;
+            margin-top: 1.5rem;
+            padding-top: 1.5rem;
+            border-top: 1px solid rgba(92, 64, 51, 0.1);
+        }
+
+        .stat {
+            flex: 1;
+        }
+
+        .stat-value {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--burnt-orange);
+            font-family: 'Fredoka', sans-serif;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            color: var(--soft-brown);
+            margin-top: 0.3rem;
+        }
+
+        /* Gallery */
+        #gallery {
+            background: linear-gradient(180deg, var(--cream), #FFFAF0);
+        }
+
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 2rem;
+        }
+
+        .gallery-item {
+            background: white;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px var(--shadow);
+            transition: all 0.4s;
+            cursor: pointer;
+        }
+
+        .gallery-item:hover {
+            transform: scale(1.05);
+            box-shadow: 0 20px 40px rgba(231, 111, 81, 0.3);
+        }
+
+        .gallery-img {
+            width: 100%;
+            aspect-ratio: 1;
+            background: linear-gradient(135deg, var(--gold), var(--burnt-orange));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 5rem;
+            position: relative;
+            overflow: hidden;
+            border-radius: 10px 10px 0 0;
+        }
+
+        .gallery-img img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .gallery-img::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            transition: left 0.5s;
+        }
+
+        .gallery-item:hover .gallery-img::after {
+            left: 100%;
+        }
+
+        .gallery-info {
+            padding: 1.5rem;
+        }
+
+        .gallery-info h3 {
+            font-family: 'Fredoka', sans-serif;
+            font-size: 1.2rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .gallery-meta {
+            display: flex;
+            justify-content: space-between;
+            color: var(--soft-brown);
+            font-size: 0.9rem;
+        }
+
+        .price {
+            color: var(--burnt-orange);
+            font-weight: 700;
+        }
+
+        /* Merch Store */
+        .merch-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 2.5rem;
+        }
+
+        .merch-item {
+            background: white;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px var(--shadow);
+            transition: all 0.3s;
+        }
+
+        .merch-item:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 40px rgba(231, 111, 81, 0.3);
+        }
+
+        .merch-img {
+            width: 100%;
+            aspect-ratio: 1;
+            background: linear-gradient(135deg, #FFE5D9, #FFF8F0);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 4rem;
+            position: relative;
+        }
+
+        .merch-badge {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            background: var(--burnt-orange);
+            color: white;
+            padding: 0.4rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .merch-info {
+            padding: 1.5rem;
+        }
+
+        .merch-info h3 {
+            font-family: 'Fredoka', sans-serif;
+            font-size: 1.3rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .merch-price {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--burnt-orange);
+            margin: 1rem 0;
+        }
+
+        .add-to-cart {
+            width: 100%;
+            padding: 0.8rem;
+            background: linear-gradient(135deg, var(--gold), var(--burnt-orange));
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: 'DM Sans', sans-serif;
+        }
+
+        .add-to-cart:hover {
+            transform: scale(1.02);
+            box-shadow: 0 5px 15px rgba(231, 111, 81, 0.4);
+        }
+
+        .holder-required {
+            position: relative;
+        }
+
+        .holder-required::after {
+            content: '🔒 NFT Holder Only';
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: rgba(92, 64, 51, 0.9);
+            color: white;
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .holder-required:hover::after {
+            opacity: 1;
+        }
+
+        /* Event Tickets */
+        #events {
+            background: var(--deep-brown);
+            color: white;
+        }
+
+        #events .section-header h2,
+        #events .section-header p {
+            color: white;
+            -webkit-text-fill-color: white;
+        }
+
+        .events-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 2rem;
+        }
+
+        .event-card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 2rem;
+            border: 2px solid rgba(244, 162, 97, 0.3);
+            transition: all 0.3s;
+        }
+
+        .event-card:hover {
+            border-color: var(--gold);
+            transform: translateY(-5px);
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        .event-date {
+            display: inline-block;
+            background: var(--gold);
+            color: var(--deep-brown);
+            padding: 0.5rem 1rem;
+            border-radius: 10px;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            font-family: 'Fredoka', sans-serif;
+        }
+
+        .event-card h3 {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.8rem;
+            margin-bottom: 1rem;
+        }
+
+        .event-details {
+            display: flex;
+            flex-direction: column;
+            gap: 0.8rem;
+            margin: 1.5rem 0;
+            color: rgba(255, 255, 255, 0.8);
+        }
+
+        .event-detail {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+        }
+
+        .ticket-price {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--gold);
+            margin: 1.5rem 0;
+        }
+
+        .buy-ticket {
+            width: 100%;
+            padding: 1rem;
+            background: var(--gold);
+            color: var(--deep-brown);
+            border: none;
+            border-radius: 10px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 1rem;
+        }
+
+        .buy-ticket:hover {
+            background: var(--burnt-orange);
+            color: white;
+            transform: scale(1.02);
+        }
+
+        /* Game Section */
+        .game-container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 30px;
+            padding: 3rem;
+            box-shadow: 0 20px 60px var(--shadow);
+        }
+
+        .game-header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .game-header h3 {
+            font-family: 'Playfair Display', serif;
+            font-size: 2rem;
+            margin-bottom: 1rem;
+        }
+
+        .game-stats {
+            display: flex;
+            justify-content: center;
+            gap: 3rem;
+            margin-bottom: 2rem;
+        }
+
+        .game-stat {
+            text-align: center;
+        }
+
+        .game-stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--burnt-orange);
+            font-family: 'Fredoka', sans-serif;
+        }
+
+        .game-board {
+            background: linear-gradient(135deg, #FFE5D9, #FFF8F0);
+            border-radius: 20px;
+            padding: 2rem;
+            min-height: 300px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 2rem;
+            position: relative;
+        }
+
+        .doodle-character {
+            font-size: 8rem;
+            animation: wiggle 1s ease-in-out infinite;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .doodle-character:hover {
+            transform: scale(1.2);
+        }
+
+        @keyframes wiggle {
+            0%, 100% { transform: rotate(-5deg); }
+            50% { transform: rotate(5deg); }
+        }
+
+        .treats {
+            position: absolute;
+            font-size: 2rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            animation: treatFloat 3s ease-in-out infinite;
+        }
+
+        @keyframes treatFloat {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+
+        .treats:hover {
+            transform: scale(1.3) !important;
+        }
+
+        .game-actions {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+        }
+
+        .game-btn {
+            padding: 1rem 2rem;
+            background: linear-gradient(135deg, var(--gold), var(--burnt-orange));
+            color: white;
+            border: none;
+            border-radius: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: 'DM Sans', sans-serif;
+        }
+
+        .game-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(231, 111, 81, 0.4);
+        }
+
+        /* Footer */
+        footer {
+            background: var(--deep-brown);
+            color: white;
+            padding: 4rem 5% 2rem;
+        }
+
+        .footer-content {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 3rem;
+            margin-bottom: 3rem;
+        }
+
+        .footer-section h4 {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+            color: var(--gold);
+        }
+
+        .footer-links {
+            display: flex;
+            flex-direction: column;
+            gap: 0.8rem;
+        }
+
+        .footer-links a {
+            color: rgba(255, 255, 255, 0.8);
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+
+        .footer-links a:hover {
+            color: var(--gold);
+        }
+
+        .social-links {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .social-icon {
+            width: 40px;
+            height: 40px;
+            background: rgba(244, 162, 97, 0.2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+
+        .social-icon:hover {
+            background: var(--gold);
+            transform: translateY(-3px);
+        }
+
+        .footer-bottom {
+            text-align: center;
+            padding-top: 2rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 10000;
+            align-items: center;
+            justify-content: center;
+            animation: fadeIn 0.3s;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 30px;
+            padding: 3rem;
+            max-width: 500px;
+            width: 90%;
+            position: relative;
+            animation: scaleIn 0.3s;
+        }
+
+        @keyframes scaleIn {
+            from { transform: scale(0.8); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        .close-modal {
+            position: absolute;
+            top: 1.5rem;
+            right: 1.5rem;
+            background: none;
+            border: none;
+            font-size: 2rem;
+            cursor: pointer;
+            color: var(--soft-brown);
+            transition: color 0.3s;
+        }
+
+        .close-modal:hover {
+            color: var(--burnt-orange);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .hero {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .hero h2 {
+                font-size: 3rem;
+            }
+
+            .hero-visual {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            nav {
+                display: none;
+            }
+
+            .section-header h2 {
+                font-size: 2.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-pattern"></div>
+    
+    <!-- Floating paws -->
+    <div class="paw" style="top: 10%; left: 5%; animation-delay: 0s;">🐾</div>
+    <div class="paw" style="top: 30%; right: 10%; animation-delay: 2s;">🐾</div>
+    <div class="paw" style="top: 60%; left: 15%; animation-delay: 4s;">🐾</div>
+    <div class="paw" style="top: 80%; right: 20%; animation-delay: 6s;">🐾</div>
+
+    <header>
+        <div class="logo">
+            <div class="logo-icon">🐕</div>
+            <h1>Golden Doodle Club</h1>
+        </div>
+        <nav>
+            <a href="#dao">DAO</a>
+            <a href="#gallery">Gallery</a>
+            <a href="#merch">Merch</a>
+            <a href="#events">Events</a>
+            <a href="#game">Play</a>
+        </nav>
+        <button class="wallet-btn" id="walletBtn">Connect Wallet</button>
+    </header>
+
+    <main>
+        <!-- Hero Section -->
+        <section class="hero">
+            <div class="hero-content">
+                <h2>Welcome to the Golden Doodle Club</h2>
+                <p>Join the most adorable NFT community in Web3. Collect, govern, play, and celebrate with fellow Doodle enthusiasts.</p>
+                <div class="hero-buttons">
+                    <button class="btn-primary" onclick="scrollToSection('gallery')">Explore Collection</button>
+                    <button class="btn-secondary" onclick="scrollToSection('dao')">Join DAO</button>
+                </div>
+            </div>
+            <div class="hero-visual">
+                <div class="nft-card" onclick="viewNFT(2017)">
+                    <img src="https://i2c.seadn.io/polygon/0x9196077e3bb201dc5c1fdd7a4e3ef804a66e5c8b/f8c1ca98a25291ac0a6166e68d6f0a/4bf8c1ca98a25291ac0a6166e68d6f0a.png?w=300" alt="Doodle #2017" style="width: 100%; height: auto; border-radius: 10px; margin-bottom: 0.5rem;">
+                    <h3>Doodle #2017</h3>
+                </div>
+                <div class="nft-card" onclick="viewNFT(1135)">
+                    <img src="https://i2c.seadn.io/polygon/0x9196077e3bb201dc5c1fdd7a4e3ef804a66e5c8b/c9c9f17f566f3e874de2ad10e78422/51c9c9f17f566f3e874de2ad10e78422.png?w=300" alt="Doodle #1135" style="width: 100%; height: auto; border-radius: 10px; margin-bottom: 0.5rem;">
+                    <h3>Doodle #1135</h3>
+                </div>
+                <div class="nft-card" onclick="viewNFT(463)">
+                    <img src="https://i2c.seadn.io/polygon/0x9196077e3bb201dc5c1fdd7a4e3ef804a66e5c8b/91b35ae44769ae519e3abee071a7d7/cf91b35ae44769ae519e3abee071a7d7.png?w=300" alt="Doodle #463" style="width: 100%; height: auto; border-radius: 10px; margin-bottom: 0.5rem;">
+                    <h3>Doodle #463</h3>
+                </div>
+                <div class="nft-card" onclick="viewNFT(669)">
+                    <img src="https://i2c.seadn.io/polygon/0x9196077e3bb201dc5c1fdd7a4e3ef804a66e5c8b/99ea73c7a2cb51ed439ec6583a5abf/1199ea73c7a2cb51ed439ec6583a5abf.png?w=300" alt="Doodle #669" style="width: 100%; height: auto; border-radius: 10px; margin-bottom: 0.5rem;">
+                    <h3>Doodle #669</h3>
+                </div>
+            </div>
+        </section>
+
+        <!-- DAO Section -->
+        <section id="dao">
+            <div class="section-header">
+                <h2>DAO Governance</h2>
+                <p>Shape the future of the Golden Doodle Club through community-driven decisions</p>
+            </div>
+            <div class="dao-grid">
+                <div class="dao-card">
+                    <div class="dao-icon">🗳️</div>
+                    <h3>Active Proposals</h3>
+                    <p>Vote on community initiatives, treasury allocation, and new features for the club.</p>
+                    <div class="dao-stats">
+                        <div class="stat">
+                            <div class="stat-value">12</div>
+                            <div class="stat-label">Open Votes</div>
+                        </div>
+                        <div class="stat">
+                            <div class="stat-value">847</div>
+                            <div class="stat-label">Members</div>
+                        </div>
+                    </div>
+                    <button class="btn-primary" style="margin-top: 1.5rem; width: 100%;" onclick="voteProposal()">View Proposals</button>
+                </div>
+                <div class="dao-card">
+                    <div class="dao-icon">💰</div>
+                    <h3>Treasury</h3>
+                    <p>Community-owned funds used for development, events, and charitable initiatives.</p>
+                    <div class="dao-stats">
+                        <div class="stat">
+                            <div class="stat-value">42.5</div>
+                            <div class="stat-label">ETH</div>
+                        </div>
+                        <div class="stat">
+                            <div class="stat-value">$127K</div>
+                            <div class="stat-label">USD Value</div>
+                        </div>
+                    </div>
+                    <button class="btn-secondary" style="margin-top: 1.5rem; width: 100%;" onclick="viewTreasury()">View Treasury</button>
+                </div>
+                <div class="dao-card">
+                    <div class="dao-icon">🎯</div>
+                    <h3>Staking Rewards</h3>
+                    <p>Stake your Golden Doodles to earn $TREAT tokens and exclusive benefits.</p>
+                    <div class="dao-stats">
+                        <div class="stat">
+                            <div class="stat-value">15%</div>
+                            <div class="stat-label">APY</div>
+                        </div>
+                        <div class="stat">
+                            <div class="stat-value">423</div>
+                            <div class="stat-label">Staked</div>
+                        </div>
+                    </div>
+                    <button class="btn-primary" style="margin-top: 1.5rem; width: 100%;" onclick="stakeNFT()">Stake Now</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- NFT Gallery -->
+        <section id="gallery">
+            <div class="section-header">
+                <h2>NFT Collection</h2>
+                <p>Discover and collect your favorite Golden Doodles</p>
+            </div>
+            <div class="gallery-grid">
+                <div class="gallery-item" onclick="viewNFT(2017)">
+                    <div class="gallery-img">
+                        <img src="https://i2c.seadn.io/polygon/0x9196077e3bb201dc5c1fdd7a4e3ef804a66e5c8b/f8c1ca98a25291ac0a6166e68d6f0a/4bf8c1ca98a25291ac0a6166e68d6f0a.png?w=500" alt="Golden Doodle #2017" style="width: 100%; height: 100%; object-fit: cover;">
+                    </div>
+                    <div class="gallery-info">
+                        <h3>Golden Doodle #2017</h3>
+                        <div class="gallery-meta">
+                            <span>Rarity: #1,963</span>
+                            <span class="price">OpenSea →</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="gallery-item" onclick="viewNFT(362)">
+                    <div class="gallery-img">
+                        <img src="https://i2c.seadn.io/polygon/0x9196077e3bb201dc5c1fdd7a4e3ef804a66e5c8b/5b4a9cc4f743e17fd8d6dc50ddf3f8/c85b4a9cc4f743e17fd8d6dc50ddf3f8.png?w=500" alt="Golden Doodle #362" style="width: 100%; height: 100%; object-fit: cover;">
+                    </div>
+                    <div class="gallery-info">
+                        <h3>Golden Doodle #362</h3>
+                        <div class="gallery-meta">
+                            <span>Rarity: #1,100</span>
+                            <span class="price">OpenSea →</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="gallery-item" onclick="viewNFT(1204)">
+                    <div class="gallery-img">
+                        <img src="https://i2c.seadn.io/polygon/0x9196077e3bb201dc5c1fdd7a4e3ef804a66e5c8b/710fba2db93f93d9c063d0faab4a76/af710fba2db93f93d9c063d0faab4a76.png?w=500" alt="Golden Doodle #1204" style="width: 100%; height: 100%; object-fit: cover;">
+                    </div>
+                    <div class="gallery-info">
+                        <h3>Golden Doodle #1204</h3>
+                        <div class="gallery-meta">
+                            <span>Rarity: #1,245</span>
+                            <span class="price">OpenSea →</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="gallery-item" onclick="viewNFT(1135)">
+                    <div class="gallery-img">
+                        <img src="https://i2c.seadn.io/polygon/0x9196077e3bb201dc5c1fdd7a4e3ef804a66e5c8b/c9c9f17f566f3e874de2ad10e78422/51c9c9f17f566f3e874de2ad10e78422.png?w=500" alt="Golden Doodle #1135" style="width: 100%; height: 100%; object-fit: cover;">
+                    </div>
+                    <div class="gallery-info">
+                        <h3>Golden Doodle #1135</h3>
+                        <div class="gallery-meta">
+                            <span>Rarity: #378</span>
+                            <span class="price">OpenSea →</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="gallery-item" onclick="viewNFT(1162)">
+                    <div class="gallery-img">
+                        <img src="https://i2c.seadn.io/polygon/0x9196077e3bb201dc5c1fdd7a4e3ef804a66e5c8b/8d9e3f9f5a597928658fdef8541363/858d9e3f9f5a597928658fdef8541363.png?w=500" alt="Golden Doodle #1162" style="width: 100%; height: 100%; object-fit: cover;">
+                    </div>
+                    <div class="gallery-info">
+                        <h3>Golden Doodle #1162</h3>
+                        <div class="gallery-meta">
+                            <span>Rarity: #1,636</span>
+                            <span class="price">OpenSea →</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="gallery-item" onclick="viewNFT(436)">
+                    <div class="gallery-img">
+                        <img src="https://i2c.seadn.io/polygon/0x9196077e3bb201dc5c1fdd7a4e3ef804a66e5c8b/af8603ccbdc903c8d55062d1a9ff1f/e5af8603ccbdc903c8d55062d1a9ff1f.png?w=500" alt="Golden Doodle #436" style="width: 100%; height: 100%; object-fit: cover;">
+                    </div>
+                    <div class="gallery-info">
+                        <h3>Golden Doodle #436</h3>
+                        <div class="gallery-meta">
+                            <span>Rarity: #394</span>
+                            <span class="price">OpenSea →</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="gallery-item" onclick="viewNFT(669)">
+                    <div class="gallery-img">
+                        <img src="https://i2c.seadn.io/polygon/0x9196077e3bb201dc5c1fdd7a4e3ef804a66e5c8b/99ea73c7a2cb51ed439ec6583a5abf/1199ea73c7a2cb51ed439ec6583a5abf.png?w=500" alt="Golden Doodle #669" style="width: 100%; height: 100%; object-fit: cover;">
+                    </div>
+                    <div class="gallery-info">
+                        <h3>Golden Doodle #669</h3>
+                        <div class="gallery-meta">
+                            <span>Rarity: #407</span>
+                            <span class="price">OpenSea →</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="gallery-item" onclick="viewNFT(463)">
+                    <div class="gallery-img">
+                        <img src="https://i2c.seadn.io/polygon/0x9196077e3bb201dc5c1fdd7a4e3ef804a66e5c8b/91b35ae44769ae519e3abee071a7d7/cf91b35ae44769ae519e3abee071a7d7.png?w=500" alt="Golden Doodle #463" style="width: 100%; height: 100%; object-fit: cover;">
+                    </div>
+                    <div class="gallery-info">
+                        <h3>Golden Doodle #463</h3>
+                        <div class="gallery-meta">
+                            <span>Rarity: #203</span>
+                            <span class="price">OpenSea →</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="gallery-item" onclick="viewNFT(2237)">
+                    <div class="gallery-img">
+                        <img src="https://i2c.seadn.io/polygon/0x9196077e3bb201dc5c1fdd7a4e3ef804a66e5c8b/fc10b2a79b9050482a63e7794ed280/14fc10b2a79b9050482a63e7794ed280.png?w=500" alt="Golden Doodle #2237" style="width: 100%; height: 100%; object-fit: cover;">
+                    </div>
+                    <div class="gallery-info">
+                        <h3>Golden Doodle #2237</h3>
+                        <div class="gallery-meta">
+                            <span>Rarity: #1,692</span>
+                            <span class="price">OpenSea →</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="gallery-item" onclick="viewNFT(2096)">
+                    <div class="gallery-img">
+                        <img src="https://i2c.seadn.io/polygon/0x9196077e3bb201dc5c1fdd7a4e3ef804a66e5c8b/4c58e1d78a215db8b642e37c200189/564c58e1d78a215db8b642e37c200189.png?w=500" alt="Golden Doodle #2096" style="width: 100%; height: 100%; object-fit: cover;">
+                    </div>
+                    <div class="gallery-info">
+                        <h3>Golden Doodle #2096</h3>
+                        <div class="gallery-meta">
+                            <span>Rarity: #1,876</span>
+                            <span class="price">OpenSea →</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="gallery-item" onclick="viewNFT(1026)">
+                    <div class="gallery-img">
+                        <img src="https://i2c.seadn.io/polygon/0x9196077e3bb201dc5c1fdd7a4e3ef804a66e5c8b/41d983503f2691808e6cfb7e05bc03/4141d983503f2691808e6cfb7e05bc03.png?w=500" alt="Golden Doodle #1026" style="width: 100%; height: 100%; object-fit: cover;">
+                    </div>
+                    <div class="gallery-info">
+                        <h3>Golden Doodle #1026</h3>
+                        <div class="gallery-meta">
+                            <span>Rarity: #768</span>
+                            <span class="price">OpenSea →</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="gallery-item" onclick="viewNFT(831)">
+                    <div class="gallery-img">
+                        <img src="https://i2c.seadn.io/polygon/0x9196077e3bb201dc5c1fdd7a4e3ef804a66e5c8b/e19eb37ba77cc09b2d9056b1861335/89e19eb37ba77cc09b2d9056b1861335.png?w=500" alt="Golden Doodle #831" style="width: 100%; height: 100%; object-fit: cover;">
+                    </div>
+                    <div class="gallery-info">
+                        <h3>Golden Doodle #831</h3>
+                        <div class="gallery-meta">
+                            <span>Rarity: #1,575</span>
+                            <span class="price">OpenSea →</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div style="text-align: center; margin-top: 3rem;">
+                <a href="https://opensea.io/collection/goldendoodleclub" target="_blank" class="btn-primary" style="display: inline-block; text-decoration: none;">View Full Collection on OpenSea 🌊</a>
+            </div>
+        </section>
+
+        <!-- Merch Store -->
+        <section id="merch">
+            <div class="section-header">
+                <h2>Official Merchandise</h2>
+                <p>Wear your Doodle pride with exclusive club gear</p>
+            </div>
+            <div class="merch-grid">
+                <div class="merch-item holder-required">
+                    <div class="merch-img">
+                        👕
+                        <div class="merch-badge">New</div>
+                    </div>
+                    <div class="merch-info">
+                        <h3>Doodle Club Tee</h3>
+                        <p>Premium cotton with embroidered logo</p>
+                        <div class="merch-price">0.05 ETH</div>
+                        <button class="add-to-cart" onclick="addToCart('tee')">Add to Cart</button>
+                    </div>
+                </div>
+                <div class="merch-item holder-required">
+                    <div class="merch-img">
+                        🧢
+                        <div class="merch-badge">Popular</div>
+                    </div>
+                    <div class="merch-info">
+                        <h3>Golden Cap</h3>
+                        <p>Adjustable snapback with 3D embroidery</p>
+                        <div class="merch-price">0.04 ETH</div>
+                        <button class="add-to-cart" onclick="addToCart('cap')">Add to Cart</button>
+                    </div>
+                </div>
+                <div class="merch-item holder-required">
+                    <div class="merch-img">👟</div>
+                    <div class="merch-info">
+                        <h3>Doodle Sneakers</h3>
+                        <p>Limited edition custom kicks</p>
+                        <div class="merch-price">0.15 ETH</div>
+                        <button class="add-to-cart" onclick="addToCart('sneakers')">Add to Cart</button>
+                    </div>
+                </div>
+                <div class="merch-item holder-required">
+                    <div class="merch-img">
+                        🎒
+                        <div class="merch-badge">Limited</div>
+                    </div>
+                    <div class="merch-info">
+                        <h3>Adventure Backpack</h3>
+                        <p>Waterproof with NFT holder badge</p>
+                        <div class="merch-price">0.08 ETH</div>
+                        <button class="add-to-cart" onclick="addToCart('backpack')">Add to Cart</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Events & Tickets -->
+        <section id="events">
+            <div class="section-header">
+                <h2>Upcoming Events</h2>
+                <p>Join exclusive experiences for Doodle holders</p>
+            </div>
+            <div class="events-grid">
+                <div class="event-card holder-required">
+                    <span class="event-date">Mar 15, 2026</span>
+                    <h3>DoodleCon 2026</h3>
+                    <div class="event-details">
+                        <div class="event-detail">📍 San Francisco, CA</div>
+                        <div class="event-detail">🕐 10:00 AM - 6:00 PM</div>
+                        <div class="event-detail">👥 500 Attendees Max</div>
+                    </div>
+                    <p>Annual gathering with workshops, competitions, and exclusive NFT drops. Meet fellow Doodle enthusiasts!</p>
+                    <div class="ticket-price">0.1 ETH</div>
+                    <button class="buy-ticket" onclick="buyTicket('doodlecon')">Buy Ticket (NFT)</button>
+                </div>
+                <div class="event-card holder-required">
+                    <span class="event-date">Apr 22, 2026</span>
+                    <h3>Virtual Playdate</h3>
+                    <div class="event-details">
+                        <div class="event-detail">📍 Metaverse</div>
+                        <div class="event-detail">🕐 3:00 PM - 5:00 PM</div>
+                        <div class="event-detail">👥 Unlimited</div>
+                    </div>
+                    <p>Online gaming tournament with prizes, raffles, and special guest appearances from the dev team.</p>
+                    <div class="ticket-price">Free for Holders</div>
+                    <button class="buy-ticket" onclick="buyTicket('playdate')">Claim Ticket</button>
+                </div>
+                <div class="event-card holder-required">
+                    <span class="event-date">May 10, 2026</span>
+                    <h3>Charity Paws Gala</h3>
+                    <div class="event-details">
+                        <div class="event-detail">📍 New York, NY</div>
+                        <div class="event-detail">🕐 7:00 PM - 11:00 PM</div>
+                        <div class="event-detail">👥 200 Attendees Max</div>
+                    </div>
+                    <p>Black-tie fundraiser benefiting animal shelters. Includes dinner, auction, and exclusive merch.</p>
+                    <div class="ticket-price">0.25 ETH</div>
+                    <button class="buy-ticket" onclick="buyTicket('gala')">Buy Ticket (NFT)</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Interactive Game -->
+        <section id="game">
+            <div class="section-header">
+                <h2>Doodle Adventures</h2>
+                <p>Play mini-games and earn $TREAT tokens</p>
+            </div>
+            <div class="game-container holder-required">
+                <div class="game-header">
+                    <h3>Treat Collector</h3>
+                    <p>Click the treats to feed your Doodle!</p>
+                </div>
+                <div class="game-stats">
+                    <div class="game-stat">
+                        <div class="game-stat-value" id="score">0</div>
+                        <div class="stat-label">Treats Collected</div>
+                    </div>
+                    <div class="game-stat">
+                        <div class="game-stat-value" id="treats">5</div>
+                        <div class="stat-label">$TREAT Earned</div>
+                    </div>
+                </div>
+                <div class="game-board" id="gameBoard">
+                    <div class="doodle-character" id="doodleChar">🐕</div>
+                </div>
+                <div class="game-actions">
+                    <button class="game-btn" onclick="startGame()">Start Game</button>
+                    <button class="game-btn" onclick="claimRewards()">Claim Rewards</button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer>
+        <div class="footer-content">
+            <div class="footer-section">
+                <h4>Golden Doodle Club</h4>
+                <p>The most adorable NFT collection on the blockchain. Join our community of Doodle lovers!</p>
+                <div class="social-links">
+                    <div class="social-icon" onclick="openSocial('twitter')">🐦</div>
+                    <div class="social-icon" onclick="openSocial('discord')">💬</div>
+                    <div class="social-icon" onclick="openSocial('instagram')">📷</div>
+                    <div class="social-icon" onclick="openSocial('opensea')">🌊</div>
+                </div>
+            </div>
+            <div class="footer-section">
+                <h4>Quick Links</h4>
+                <div class="footer-links">
+                    <a href="#dao">DAO Governance</a>
+                    <a href="#gallery">NFT Gallery</a>
+                    <a href="#merch">Merchandise</a>
+                    <a href="#events">Events</a>
+                    <a href="#game">Play Games</a>
+                </div>
+            </div>
+            <div class="footer-section">
+                <h4>Resources</h4>
+                <div class="footer-links">
+                    <a href="#" onclick="showModal('whitepaper')">Whitepaper</a>
+                    <a href="#" onclick="showModal('roadmap')">Roadmap</a>
+                    <a href="#" onclick="showModal('faq')">FAQ</a>
+                    <a href="#" onclick="showModal('docs')">Documentation</a>
+                    <a href="#" onclick="showModal('support')">Support</a>
+                </div>
+            </div>
+            <div class="footer-section">
+                <h4>Community</h4>
+                <div class="footer-links">
+                    <a href="#" onclick="showModal('team')">Team</a>
+                    <a href="#" onclick="showModal('partners')">Partners</a>
+                    <a href="#" onclick="showModal('blog')">Blog</a>
+                    <a href="#" onclick="showModal('press')">Press Kit</a>
+                </div>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2026 Golden Doodle Club. Built on Ethereum. Powered by community love. 🐕💛</p>
+        </div>
+    </footer>
+
+    <!-- Modal -->
+    <div class="modal" id="modal">
+        <div class="modal-content">
+            <button class="close-modal" onclick="closeModal()">&times;</button>
+            <h2 id="modalTitle">Title</h2>
+            <p id="modalText">Content</p>
+        </div>
+    </div>
+
+    <script>
+        // NFT Contract Configuration - Golden Doodle Club on Polygon
+        const NFT_CONTRACT_ADDRESS = '0x9196077e3bb201dc5c1fdd7a4e3ef804a66e5c8b';
+        const POLYGON_CHAIN_ID = '0x89'; // 137 in decimal
+        const POLYGON_RPC = 'https://polygon-rpc.com';
+        
+        // ERC-721 ABI for balanceOf function
+        const ERC721_ABI = [
+            {
+                "constant": true,
+                "inputs": [{"name": "owner", "type": "address"}],
+                "name": "balanceOf",
+                "outputs": [{"name": "", "type": "uint256"}],
+                "type": "function"
+            },
+            {
+                "constant": true,
+                "inputs": [{"name": "owner", "type": "address"}, {"name": "index", "type": "uint256"}],
+                "name": "tokenOfOwnerByIndex",
+                "outputs": [{"name": "", "type": "uint256"}],
+                "type": "function"
+            }
+        ];
+
+        // Wallet Connection
+        let walletConnected = false;
+        let userAddress = '';
+        let walletBtn;
+        let userNFTBalance = 0;
+        let isHolder = false;
+        let provider = null;
+
+        // Initialize wallet button after DOM loads
+        document.addEventListener('DOMContentLoaded', () => {
+            walletBtn = document.getElementById('walletBtn');
+            
+            walletBtn.addEventListener('click', async (e) => {
+                e.preventDefault();
+                console.log('Wallet button clicked');
+                if (!walletConnected) {
+                    await connectWallet();
+                } else {
+                    disconnectWallet();
+                }
+            });
+
+            // Check if wallet is already connected
+            checkWalletConnection();
+        });
+
+        async function checkWalletConnection() {
+            if (typeof window.ethereum !== 'undefined') {
+                try {
+                    const accounts = await window.ethereum.request({ method: 'eth_accounts' });
+                    if (accounts.length > 0) {
+                        userAddress = accounts[0];
+                        walletConnected = true;
+                        updateWalletButton();
+                    }
+                } catch (error) {
+                    console.error('Error checking wallet connection:', error);
+                }
+            }
+        }
+
+        async function connectWallet() {
+            console.log('Attempting to connect wallet...');
+            console.log('window.ethereum exists:', typeof window.ethereum !== 'undefined');
+            console.log('window.ethereum value:', window.ethereum);
+            
+            // Wait a bit for MetaMask to inject
+            if (typeof window.ethereum === 'undefined') {
+                console.log('Ethereum not detected immediately, waiting...');
+                await new Promise(resolve => setTimeout(resolve, 100));
+            }
+            
+            // Check if MetaMask or any Web3 provider is installed
+            if (typeof window.ethereum === 'undefined') {
+                console.log('MetaMask not detected after waiting');
+                
+                // Check if on mobile
+                const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+                
+                if (isMobile) {
+                    // On mobile - open in MetaMask app browser
+                    const currentUrl = window.location.href;
+                    const metamaskAppDeepLink = `https://metamask.app.link/dapp/${currentUrl.replace(/^https?:\/\//, '')}`;
+                    
+                    showNotification('Opening in MetaMask app...', 'info');
+                    showModal('metamask-mobile', 'Open in MetaMask App 📱', 
+                        'To connect your wallet:\n\n' +
+                        '1. This page will open in MetaMask app\n' +
+                        '2. Then click "Connect Wallet" again\n\n' +
+                        'Or manually:\n' +
+                        '• Open MetaMask app\n' +
+                        '• Tap browser (☰)\n' +
+                        '• Visit: ' + currentUrl
+                    );
+                    
+                    setTimeout(() => {
+                        window.location.href = metamaskAppDeepLink;
+                    }, 2000);
+                    
+                    return;
+                } else {
+                    // On desktop
+                    showNotification('MetaMask extension not detected! Please refresh the page after enabling MetaMask.', 'error');
+                    showModal('metamask-help', 'MetaMask Not Detected 🦊', 
+                        'If you have MetaMask installed:\n\n' +
+                        '1. Make sure MetaMask extension is enabled in Chrome\n' +
+                        '2. Click the Extensions icon (puzzle piece) in Chrome\n' +
+                        '3. Find MetaMask and make sure it\'s enabled\n' +
+                        '4. Refresh this page\n' +
+                        '5. Try connecting again\n\n' +
+                        'If you don\'t have MetaMask:\n' +
+                        'Click below to install the Chrome extension.'
+                    );
+                    
+                    setTimeout(() => {
+                        window.open('https://metamask.io/download/', '_blank');
+                    }, 3000);
+                    
+                    return;
+                }
+            }
+
+            // MetaMask detected
+            console.log('MetaMask detected! Provider:', window.ethereum.isMetaMask);
+            
+            try {
+                console.log('Requesting accounts from MetaMask...');
+                
+                // Request account access
+                const accounts = await window.ethereum.request({ 
+                    method: 'eth_requestAccounts' 
+                });
+                
+                console.log('Accounts received:', accounts);
+                
+                if (accounts.length > 0) {
+                    userAddress = accounts[0];
+                    walletConnected = true;
+                    updateWalletButton();
+                    
+                    // Get current chain ID
+                    const chainId = await window.ethereum.request({ method: 'eth_chainId' });
+                    console.log('Connected to chain:', chainId);
+                    
+                    // Check if on Polygon network
+                    if (chainId !== POLYGON_CHAIN_ID) {
+                        showNotification('Switching to Polygon network...', 'info');
+                        await switchToPolygon();
+                    }
+                    
+                    // Check NFT ownership
+                    await checkNFTOwnership();
+                    
+                    // Listen for account and chain changes
+                    window.ethereum.on('accountsChanged', handleAccountsChanged);
+                    window.ethereum.on('chainChanged', handleChainChanged);
+                } else {
+                    showNotification('No accounts found. Please unlock MetaMask.', 'error');
+                }
+            } catch (error) {
+                console.error('Wallet connection error:', error);
+                
+                if (error.code === 4001) {
+                    showNotification('Connection request rejected. Please try again.', 'error');
+                } else if (error.code === -32002) {
+                    showNotification('Connection request already pending. Please check MetaMask.', 'error');
+                } else {
+                    showNotification('Failed to connect wallet: ' + error.message, 'error');
+                }
+            }
+        }
+
+        async function switchToPolygon() {
+            try {
+                await window.ethereum.request({
+                    method: 'wallet_switchEthereumChain',
+                    params: [{ chainId: POLYGON_CHAIN_ID }],
+                });
+                showNotification('Switched to Polygon network! 🟣');
+                await checkNFTOwnership();
+            } catch (switchError) {
+                // Chain not added to MetaMask
+                if (switchError.code === 4902) {
+                    try {
+                        await window.ethereum.request({
+                            method: 'wallet_addEthereumChain',
+                            params: [{
+                                chainId: POLYGON_CHAIN_ID,
+                                chainName: 'Polygon Mainnet',
+                                nativeCurrency: {
+                                    name: 'MATIC',
+                                    symbol: 'MATIC',
+                                    decimals: 18
+                                },
+                                rpcUrls: ['https://polygon-rpc.com'],
+                                blockExplorerUrls: ['https://polygonscan.com/']
+                            }]
+                        });
+                        showNotification('Polygon network added! 🟣');
+                        await checkNFTOwnership();
+                    } catch (addError) {
+                        console.error('Error adding Polygon network:', addError);
+                        showNotification('Please add Polygon network manually', 'error');
+                    }
+                } else {
+                    console.error('Error switching network:', switchError);
+                }
+            }
+        }
+
+        async function checkNFTOwnership() {
+            if (!walletConnected || !userAddress) {
+                return;
+            }
+
+            try {
+                // Check current chain
+                const chainId = await window.ethereum.request({ method: 'eth_chainId' });
+                
+                if (chainId !== POLYGON_CHAIN_ID) {
+                    console.log('Not on Polygon network');
+                    isHolder = false;
+                    userNFTBalance = 0;
+                    updateHolderStatus();
+                    return;
+                }
+
+                console.log('Checking NFT ownership for:', userAddress);
+                
+                // Check if ethers is loaded
+                if (typeof ethers === 'undefined') {
+                    console.error('Ethers.js library not loaded');
+                    showNotification('Loading blockchain library... Please wait and try again.', 'error');
+                    
+                    // Try to check using direct RPC call instead
+                    await checkNFTOwnershipDirect();
+                    return;
+                }
+                
+                // Create provider and contract instance
+                provider = new ethers.providers.Web3Provider(window.ethereum);
+                const contract = new ethers.Contract(NFT_CONTRACT_ADDRESS, ERC721_ABI, provider);
+                
+                // Get NFT balance
+                const balance = await contract.balanceOf(userAddress);
+                userNFTBalance = balance.toNumber();
+                isHolder = userNFTBalance > 0;
+                
+                console.log('NFT Balance:', userNFTBalance);
+                
+                updateHolderStatus();
+                
+                if (isHolder) {
+                    showNotification(`Welcome Doodle Holder! You own ${userNFTBalance} Golden Doodle${userNFTBalance > 1 ? 's' : ''}! 🎉🐕`);
+                } else {
+                    showNotification('Connect a wallet with a Golden Doodle NFT to unlock all features!', 'error');
+                }
+                
+            } catch (error) {
+                console.error('Error checking NFT ownership:', error);
+                showNotification('Error checking NFT ownership. Please refresh and try again.', 'error');
+                isHolder = false;
+                userNFTBalance = 0;
+                updateHolderStatus();
+            }
+        }
+
+        // Fallback method using direct JSON-RPC calls if ethers.js fails to load
+        async function checkNFTOwnershipDirect() {
+            try {
+                console.log('Using direct RPC method to check NFT balance');
+                
+                // ERC-721 balanceOf function signature
+                const balanceOfSignature = '0x70a08231';
+                const paddedAddress = userAddress.slice(2).padStart(64, '0');
+                const data = balanceOfSignature + paddedAddress;
+                
+                const result = await window.ethereum.request({
+                    method: 'eth_call',
+                    params: [{
+                        to: NFT_CONTRACT_ADDRESS,
+                        data: data
+                    }, 'latest']
+                });
+                
+                // Convert hex result to number
+                userNFTBalance = parseInt(result, 16);
+                isHolder = userNFTBalance > 0;
+                
+                console.log('NFT Balance (direct):', userNFTBalance);
+                
+                updateHolderStatus();
+                
+                if (isHolder) {
+                    showNotification(`Welcome Doodle Holder! You own ${userNFTBalance} Golden Doodle${userNFTBalance > 1 ? 's' : ''}! 🎉🐕`);
+                } else {
+                    showNotification('Connect a wallet with a Golden Doodle NFT to unlock all features!', 'error');
+                }
+                
+            } catch (error) {
+                console.error('Error in direct NFT check:', error);
+                // For now, just assume not a holder if we can't check
+                isHolder = false;
+                userNFTBalance = 0;
+                updateHolderStatus();
+            }
+        }
+
+        function updateHolderStatus() {
+            // Update UI to show holder status
+            const holderBadge = document.getElementById('holderBadge');
+            if (holderBadge) {
+                if (isHolder) {
+                    holderBadge.innerHTML = `🐕 ${userNFTBalance} Doodle${userNFTBalance > 1 ? 's' : ''}`;
+                    holderBadge.style.display = 'inline-block';
+                } else {
+                    holderBadge.style.display = 'none';
+                }
+            }
+        }
+
+        function updateWalletButton() {
+            if (walletBtn) {
+                const shortAddress = `${userAddress.slice(0, 6)}...${userAddress.slice(-4)}`;
+                if (isHolder && userNFTBalance > 0) {
+                    walletBtn.innerHTML = `<span id="holderBadge" style="margin-right: 8px;">🐕 ${userNFTBalance}</span>${shortAddress}`;
+                } else {
+                    walletBtn.textContent = shortAddress;
+                }
+                walletBtn.classList.add('connected');
+            }
+        }
+
+        function handleAccountsChanged(accounts) {
+            if (accounts.length === 0) {
+                disconnectWallet();
+                showNotification('Wallet disconnected', 'error');
+            } else if (accounts[0] !== userAddress) {
+                userAddress = accounts[0];
+                checkNFTOwnership();
+                updateWalletButton();
+                showNotification('Account switched successfully!');
+            }
+        }
+
+        function handleChainChanged(chainId) {
+            console.log('Chain changed to:', chainId);
+            if (chainId === POLYGON_CHAIN_ID) {
+                checkNFTOwnership();
+            } else {
+                isHolder = false;
+                userNFTBalance = 0;
+                updateHolderStatus();
+                updateWalletButton();
+            }
+        }
+
+        function disconnectWallet() {
+            walletConnected = false;
+            userAddress = '';
+            isHolder = false;
+            userNFTBalance = 0;
+            provider = null;
+            
+            if (walletBtn) {
+                walletBtn.textContent = 'Connect Wallet';
+                walletBtn.classList.remove('connected');
+            }
+            
+            updateHolderStatus();
+            showNotification('Wallet Disconnected');
+            
+            // Remove event listeners
+            if (typeof window.ethereum !== 'undefined') {
+                window.ethereum.removeListener('accountsChanged', handleAccountsChanged);
+                window.ethereum.removeListener('chainChanged', handleChainChanged);
+            }
+        }
+
+        // Game Logic
+        let score = 0;
+        let gameActive = false;
+        let treatCount = 0;
+
+        function startGame() {
+            if (!walletConnected) {
+                showNotification('Please connect your wallet first! 🦊', 'error');
+                return;
+            }
+
+            if (!isHolder) {
+                showNotification('You need to own a Golden Doodle NFT to play! 🐕', 'error');
+                showModal('notholder', 'NFT Required', `To play Doodle Adventures, you need to own at least one Golden Doodle Club NFT.\n\nGet yours on OpenSea: https://opensea.io/collection/goldendoodleclub\n\nTotal Supply: 2,274 NFTs\nNetwork: Polygon`);
+                return;
+            }
+
+            gameActive = true;
+            score = 0;
+            treatCount = 0;
+            document.getElementById('score').textContent = score;
+            document.getElementById('treats').textContent = treatCount;
+            
+            const gameBoard = document.getElementById('gameBoard');
+            
+            // Spawn treats
+            const spawnInterval = setInterval(() => {
+                if (!gameActive || score >= 20) {
+                    clearInterval(spawnInterval);
+                    if (score >= 20) {
+                        endGame();
+                    }
+                    return;
+                }
+                
+                const treat = document.createElement('div');
+                treat.className = 'treats';
+                treat.textContent = ['🦴', '🥎', '🎾'][Math.floor(Math.random() * 3)];
+                treat.style.left = Math.random() * 80 + 10 + '%';
+                treat.style.top = Math.random() * 60 + 20 + '%';
+                
+                treat.addEventListener('click', () => {
+                    score++;
+                    treatCount = Math.floor(score / 4);
+                    document.getElementById('score').textContent = score;
+                    document.getElementById('treats').textContent = treatCount;
+                    treat.remove();
+                    
+                    // Animate doodle
+                    const doodle = document.getElementById('doodleChar');
+                    doodle.style.transform = 'scale(1.2)';
+                    setTimeout(() => {
+                        doodle.style.transform = 'scale(1)';
+                    }, 200);
+                });
+                
+                gameBoard.appendChild(treat);
+                
+                // Remove treat after 3 seconds
+                setTimeout(() => {
+                    if (treat.parentElement) {
+                        treat.remove();
+                    }
+                }, 3000);
+            }, 1000);
+        }
+
+        function endGame() {
+            gameActive = false;
+            showNotification(`Game Over! You earned ${treatCount} $TREAT tokens! 🎉`);
+        }
+
+        function claimRewards() {
+            if (!walletConnected) {
+                showNotification('Please connect your wallet first! 🦊', 'error');
+                return;
+            }
+            
+            if (!isHolder) {
+                showNotification('You need to own a Golden Doodle NFT to claim rewards! 🐕', 'error');
+                return;
+            }
+            
+            if (treatCount > 0) {
+                showNotification(`Claimed ${treatCount} $TREAT tokens! Check your wallet. 💰`);
+                treatCount = 0;
+                document.getElementById('treats').textContent = treatCount;
+            } else {
+                showNotification('Play the game to earn rewards!', 'error');
+            }
+        }
+
+        // DAO Functions
+        function voteProposal() {
+            if (!walletConnected) {
+                showNotification('Please connect your wallet to vote!', 'error');
+                return;
+            }
+            showModal('vote', 'Active Proposals', 'Proposal #12: Allocate 10 ETH for charity event\nProposal #11: New merch line approval\nProposal #10: Community park partnership');
+        }
+
+        function viewTreasury() {
+            showModal('treasury', 'DAO Treasury', 'Total Assets: 42.5 ETH ($127,000)\n\nBreakdown:\n• Operating Fund: 15 ETH\n• Community Events: 12.5 ETH\n• Charity Reserve: 10 ETH\n• Development: 5 ETH');
+        }
+
+        function stakeNFT() {
+            if (!walletConnected) {
+                showNotification('Please connect your wallet to stake!', 'error');
+                return;
+            }
+            showModal('stake', 'Stake Your Doodle', 'Stake your Golden Doodle NFT to earn 15% APY in $TREAT tokens. Your NFT remains in your wallet and you can unstake anytime!');
+        }
+
+        // NFT Functions
+        function viewNFT(id) {
+            const openseaUrl = `https://opensea.io/assets/polygon/0x9196077e3bb201dc5c1fdd7a4e3ef804a66e5c8b/${id}`;
+            window.open(openseaUrl, '_blank');
+        }
+
+        // Merch Functions
+        function addToCart(item) {
+            if (!walletConnected) {
+                showNotification('Please connect your wallet to shop! 🦊', 'error');
+                return;
+            }
+            
+            if (!isHolder) {
+                showNotification('Merch is exclusive to Golden Doodle NFT holders! 🐕', 'error');
+                showModal('notholder', 'NFT Holder Exclusive', `Our merchandise is only available to Golden Doodle Club NFT holders.\n\nGet your Golden Doodle on OpenSea:\nhttps://opensea.io/collection/goldendoodleclub\n\nOnce you own a Doodle, connect your wallet to unlock exclusive merch!`);
+                return;
+            }
+            
+            showNotification(`${item} added to cart! 🛒`);
+        }
+
+        // Event Functions
+        function buyTicket(event) {
+            if (!walletConnected) {
+                showNotification('Please connect your wallet to buy tickets! 🦊', 'error');
+                return;
+            }
+            
+            if (!isHolder) {
+                showNotification('Event tickets are exclusive to Golden Doodle NFT holders! 🐕', 'error');
+                showModal('notholder', 'NFT Holder Exclusive', `Our events are only accessible to Golden Doodle Club NFT holders.\n\nJoin the club on OpenSea:\nhttps://opensea.io/collection/goldendoodleclub\n\nNetwork: Polygon\nTotal Supply: 2,274 Doodles\n\nOnce you're a holder, you'll have access to all exclusive events!`);
+                return;
+            }
+            
+            showNotification(`Processing ticket purchase for ${event}... 🎫`);
+        }
+
+        // Modal Functions
+        function showModal(type, title, text) {
+            document.getElementById('modalTitle').textContent = title || 'Information';
+            document.getElementById('modalText').textContent = text || 'Content coming soon!';
+            document.getElementById('modal').classList.add('active');
+        }
+
+        function closeModal() {
+            document.getElementById('modal').classList.remove('active');
+        }
+
+        // Utility Functions
+        function scrollToSection(id) {
+            document.getElementById(id).scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function openSocial(platform) {
+            const urls = {
+                twitter: 'https://twitter.com/goldendoodleclub',
+                discord: 'https://discord.gg/goldendoodle',
+                instagram: 'https://instagram.com/goldendoodleclub',
+                opensea: 'https://opensea.io/collection/golden-doodle-club'
+            };
+            window.open(urls[platform] || '#', '_blank');
+        }
+
+        function showNotification(message, type = 'success') {
+            const notification = document.createElement('div');
+            notification.textContent = message;
+            
+            let bgColor;
+            if (type === 'error') {
+                bgColor = 'var(--burnt-orange)';
+            } else if (type === 'info') {
+                bgColor = 'linear-gradient(135deg, #4A90E2, #357ABD)';
+            } else {
+                bgColor = 'linear-gradient(135deg, var(--gold), var(--burnt-orange))';
+            }
+            
+            notification.style.cssText = `
+                position: fixed;
+                top: 100px;
+                right: 20px;
+                background: ${bgColor};
+                color: white;
+                padding: 1rem 1.5rem;
+                border-radius: 15px;
+                box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+                z-index: 10001;
+                animation: slideInRight 0.3s ease;
+                font-weight: 600;
+                max-width: 400px;
+            `;
+            
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.style.animation = 'slideOutRight 0.3s ease';
+                setTimeout(() => notification.remove(), 300);
+            }, 4000);
+        }
+
+        // Close modal on outside click
+        document.getElementById('modal').addEventListener('click', (e) => {
+            if (e.target.id === 'modal') {
+                closeModal();
+            }
+        });
+
+        // Add slide animations
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes slideInRight {
+                from { transform: translateX(400px); opacity: 0; }
+                to { transform: translateX(0); opacity: 1; }
+            }
+            @keyframes slideOutRight {
+                from { transform: translateX(0); opacity: 1; }
+                to { transform: translateX(400px); opacity: 0; }
+            }
+        `;
+        document.head.appendChild(style);
+
+        // Initialize
+        console.log('🐕 Golden Doodle Club initialized!');
+        console.log('Connect your wallet to start exploring...');
+    </script>
+</body>
+</html>
